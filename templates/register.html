@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Register Identity — DIIVS{% endblock %}
+{% block page_title %}<i class="fas fa-user-plus"></i> Register Identity{% endblock %}
+
+{% block content %}
+
+<div class="register-layout">
+
+  <!-- ── Registration Form Card ───────────────────────────────────────── -->
+  <div class="card register-card" id="register-card">
+
+    <div class="card-header">
+      <h2 class="card-title"><i class="fas fa-id-card"></i> Identity Registration</h2>
+      <div class="card-badge">AI Powered</div>
+    </div>
+
+    <div class="register-intro">
+      <p>Submit your identity details for AI-powered verification and blockchain registration.
+         All data is hashed via SHA-256 before being stored on the immutable ledger.</p>
+    </div>
+
+    <!-- Steps indicator -->
+    <div class="steps" id="form-steps">
+      <div class="step active" id="step-1"><span>1</span><small>Details</small></div>
+      <div class="step-line"></div>
+      <div class="step" id="step-2"><span>2</span><small>AI Analysis</small></div>
+      <div class="step-line"></div>
+      <div class="step" id="step-3"><span>3</span><small>Result</small></div>
+    </div>
+
+    <form id="register-form" novalidate>
+
+      <!-- Name -->
+      <div class="form-group" id="fg-name">
+        <label class="form-label" for="reg-name">
+          <i class="fas fa-user"></i> Full Name
+        </label>
+        <input
+          type="text"
+          id="reg-name"
+          name="name"
+          class="form-input"
+          placeholder="e.g. Alexandra Chen"
+          autocomplete="off"
+          required
+        />
+        <div class="input-hint">Enter your legal full name as it appears on official documents.</div>
+        <div class="form-error" id="err-name"></div>
+      </div>
+
+      <!-- ID Number -->
+      <div class="form-group" id="fg-id">
+        <label class="form-label" for="reg-id">
+          <i class="fas fa-id-badge"></i> Government ID Number
+        </label>
+        <input
+          type="text"
+          id="reg-id"
+          name="id_number"
+          class="form-input"
+          placeholder="e.g. AX-774821"
+          autocomplete="off"
+          required
+        />
+        <div class="input-hint">Unique alphanumeric identifier (6–20 characters).</div>
+        <div class="form-error" id="err-id"></div>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label class="form-label" for="reg-image">
+          <i class="fas fa-camera"></i> Identity Image <span class="optional">(Optional)</span>
+        </label>
+        <div class="upload-zone" id="upload-zone" tabindex="0" role="button" aria-label="Upload identity image">
+          <input type="file" id="reg-image" name="image" accept="image/*" class="upload-input" />
+          <div class="upload-placeholder" id="upload-placeholder">
+            <i class="fas fa-cloud-arrow-up upload-icon"></i>
+            <p>Drag & drop or <strong>click to upload</strong></p>
+            <small>PNG, JPG, WEBP — max 16 MB</small>
+          </div>
+          <div class="upload-preview" id="upload-preview" style="display:none;">
+            <img id="preview-img" src="" alt="Preview" />
+            <button type="button" class="remove-btn" id="remove-img" aria-label="Remove image">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress bar (hidden until submit) -->
+      <div class="progress-wrap" id="progress-wrap" style="display:none;">
+        <div class="progress-label" id="progress-label">Initialising AI pipeline…</div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+        <i class="fas fa-bolt"></i>
+        <span id="submit-label">Verify & Register</span>
+      </button>
+
+    </form>
+  </div>
+
+  <!-- ── Result Panel ──────────────────────────────────────────────────── -->
+  <div class="result-panel" id="result-panel" style="display:none;">
+
+    <div class="result-header" id="result-header">
+      <div class="result-icon-wrap">
+        <i class="fas fa-circle-check result-icon" id="result-icon"></i>
+      </div>
+      <div class="result-status-text" id="result-status-text">Verified</div>
+    </div>
+
+    <div class="result-grid">
+      <div class="result-item">
+        <span class="result-lbl">Name</span>
+        <span class="result-val" id="res-name">—</span>
+      </div>
+      <div class="result-item">
+        <span class="result-lbl">Risk Level</span>
+        <span class="result-val" id="res-risk">—</span>
+      </div>
+      <div class="result-item">
+        <span class="result-lbl">Confidence Score</span>
+        <span class="result-val" id="res-confidence">—</span>
+      </div>
+      <div class="result-item">
+        <span class="result-lbl">Blockchain Block</span>
+        <span class="result-val" id="res-block">—</span>
+      </div>
+      <div class="result-item result-hash">
+        <span class="result-lbl">Identity Hash (SHA-256)</span>
+        <span class="result-val mono" id="res-hash">—</span>
+      </div>
+    </div>
+
+    <!-- Confidence gauge -->
+    <div class="gauge-wrap">
+      <div class="gauge-label">AI Confidence</div>
+      <div class="gauge-bar-bg">
+        <div class="gauge-bar-fill" id="res-gauge"></div>
+        <span class="gauge-percent" id="res-gauge-label">0%</span>
+      </div>
+    </div>
+
+    <div class="result-actions">
+      <button class="btn btn-outline" id="btn-register-another" onclick="resetForm()">
+        <i class="fas fa-plus"></i> Register Another
+      </button>
+      <a href="{{ url_for('views.dashboard') }}" class="btn btn-primary">
+        <i class="fas fa-chart-pie"></i> Dashboard
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}

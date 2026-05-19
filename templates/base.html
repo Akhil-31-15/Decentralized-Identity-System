@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Decentralized Intelligent Identity Verification System — AI-powered identity management on a simulated blockchain." />
+  <title>{% block title %}DIIVS — Identity Verification{% endblock %}</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ── Sidebar Navigation ────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <i class="fas fa-shield-halved"></i>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">DIIVS</span>
+        <span class="brand-sub">Identity Verification</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('views.dashboard') }}"
+         class="nav-item {% if active_page == 'dashboard' %}active{% endif %}"
+         id="nav-dashboard">
+        <i class="fas fa-chart-pie"></i>
+        <span>Dashboard</span>
+        {% if active_page == 'dashboard' %}<div class="nav-indicator"></div>{% endif %}
+      </a>
+
+      <a href="{{ url_for('views.register') }}"
+         class="nav-item {% if active_page == 'register' %}active{% endif %}"
+         id="nav-register">
+        <i class="fas fa-user-plus"></i>
+        <span>Register Identity</span>
+        {% if active_page == 'register' %}<div class="nav-indicator"></div>{% endif %}
+      </a>
+
+      <a href="{{ url_for('views.verify') }}"
+         class="nav-item {% if active_page == 'verify' %}active{% endif %}"
+         id="nav-verify">
+        <i class="fas fa-fingerprint"></i>
+        <span>Verify Identity</span>
+        {% if active_page == 'verify' %}<div class="nav-indicator"></div>{% endif %}
+      </a>
+
+      <a href="{{ url_for('views.blockchain') }}"
+         class="nav-item {% if active_page == 'blockchain' %}active{% endif %}"
+         id="nav-blockchain">
+        <i class="fas fa-cubes"></i>
+        <span>Blockchain</span>
+        {% if active_page == 'blockchain' %}<div class="nav-indicator"></div>{% endif %}
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="chain-status" id="chain-status-badge">
+        <span class="pulse-dot"></span>
+        <span class="status-text">Chain Healthy</span>
+      </div>
+      <div class="system-version">v1.0.0 — Simulated</div>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ──────────────────────────────────────────────────── -->
+  <main class="main-content" id="main-content">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+        <i class="fas fa-bars"></i>
+      </button>
+      <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+      <div class="topbar-right">
+        <div class="topbar-time" id="topbar-time"></div>
+        <div class="topbar-node">
+          <i class="fas fa-circle-nodes"></i>
+          <span>Node: Local</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page content -->
+    <div class="page-content">
+      {% block content %}{% endblock %}
+    </div>
+
+  </main>
+
+  <!-- ── Toast notification container ─────────────────────────────────── -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- ── Base JS ───────────────────────────────────────────────────────── -->
+  <script>
+    // Live clock
+    function updateClock() {
+      const el = document.getElementById("topbar-time");
+      if (el) el.textContent = new Date().toLocaleTimeString();
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Sidebar toggle
+    const sidebar = document.getElementById("sidebar");
+    document.getElementById("sidebar-toggle")?.addEventListener("click", () => {
+      sidebar.classList.toggle("collapsed");
+      document.getElementById("main-content").classList.toggle("sidebar-collapsed");
+    });
+
+    // Toast utility
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = `toast toast-${type}`;
+      const iconMap = { success: "fa-circle-check", error: "fa-circle-xmark", info: "fa-circle-info", warning: "fa-triangle-exclamation" };
+      toast.innerHTML = `<i class="fas ${iconMap[type] || iconMap.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.classList.add("show"), 10);
+      setTimeout(() => { toast.classList.remove("show"); setTimeout(() => toast.remove(), 400); }, 4000);
+    }
+
+    // Poll chain status
+    async function pollChainStatus() {
+      try {
+        const res = await fetch("/api/blockchain/validate");
+        const data = await res.json();
+        const badge = document.getElementById("chain-status-badge");
+        if (badge) {
+          badge.className = data.valid ? "chain-status chain-ok" : "chain-status chain-warn";
+          badge.querySelector(".status-text").textContent = data.valid ? "Chain Healthy" : "Chain Alert!";
+        }
+      } catch {}
+    }
+    setInterval(pollChainStatus, 15000);
+    pollChainStatus();
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

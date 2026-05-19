@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Blockchain Explorer — DIIVS{% endblock %}
+{% block page_title %}<i class="fas fa-cubes"></i> Blockchain Explorer{% endblock %}
+
+{% block content %}
+
+<!-- ── Chain Summary Bar ───────────────────────────────────────────────── -->
+<div class="chain-summary-bar" id="chain-summary-bar">
+  <div class="cs-item">
+    <i class="fas fa-link"></i>
+    <span id="cs-height">— blocks</span>
+    <small>Chain Height</small>
+  </div>
+  <div class="cs-divider"></div>
+  <div class="cs-item">
+    <i class="fas fa-shield-check"></i>
+    <span id="cs-valid" class="cs-valid">Validating…</span>
+    <small>Integrity</small>
+  </div>
+  <div class="cs-divider"></div>
+  <div class="cs-item">
+    <i class="fas fa-hashtag"></i>
+    <span id="cs-algo">SHA-256</span>
+    <small>Hash Algorithm</small>
+  </div>
+  <div class="cs-divider"></div>
+  <div class="cs-item">
+    <i class="fas fa-database"></i>
+    <span>SQLite</span>
+    <small>Persistent Store</small>
+  </div>
+</div>
+
+<!-- ── Blockchain Blocks ───────────────────────────────────────────────── -->
+<div class="card" id="card-chain">
+  <div class="card-header">
+    <h2 class="card-title"><i class="fas fa-cubes"></i> Full Ledger</h2>
+    <button class="btn btn-outline btn-sm" id="btn-validate" onclick="validateChain()">
+      <i class="fas fa-shield-check"></i> Validate
+    </button>
+  </div>
+
+  <div id="chain-container">
+    <div class="table-loading"><i class="fas fa-spinner fa-spin"></i> Loading chain…</div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/blockchain.js') }}"></script>
+{% endblock %}

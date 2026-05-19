@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Verify Identity — DIIVS{% endblock %}
+{% block page_title %}<i class="fas fa-fingerprint"></i> Verify Identity{% endblock %}
+
+{% block content %}
+
+<div class="verify-layout">
+
+  <!-- Lookup Card -->
+  <div class="card verify-card" id="verify-card">
+    <div class="card-header">
+      <h2 class="card-title"><i class="fas fa-search"></i> Identity Lookup</h2>
+      <div class="card-badge">Instant</div>
+    </div>
+
+    <div class="verify-intro">
+      <p>Enter a government ID number to retrieve the latest verification record from the system and the blockchain ledger.</p>
+    </div>
+
+    <form id="verify-form" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="verify-id">
+          <i class="fas fa-id-badge"></i> ID Number
+        </label>
+        <div class="search-row">
+          <input
+            type="text"
+            id="verify-id"
+            name="id_number"
+            class="form-input"
+            placeholder="e.g. AX-774821"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary" id="verify-submit-btn">
+            <i class="fas fa-search"></i>
+            <span>Lookup</span>
+          </button>
+        </div>
+        <div class="form-error" id="err-verify-id"></div>
+      </div>
+    </form>
+
+    <!-- Quick demo links -->
+    <div class="quick-links">
+      <span class="quick-label">Quick demo:</span>
+      <button class="quick-btn" onclick="fillDemo('AX-774821')">AX-774821</button>
+      <button class="quick-btn" onclick="fillDemo('DR-558813')">DR-558813</button>
+      <button class="quick-btn" onclick="fillDemo('VP-991100')">VP-991100</button>
+    </div>
+  </div>
+
+  <!-- Result Card -->
+  <div class="card verify-result-card" id="verify-result-card" style="display:none;">
+
+    <div class="vr-header" id="vr-header">
+      <div class="vr-status-icon" id="vr-status-icon">
+        <i class="fas fa-fingerprint"></i>
+      </div>
+      <div class="vr-status-body">
+        <div class="vr-name" id="vr-name">—</div>
+        <div class="vr-id" id="vr-id-num">ID: —</div>
+      </div>
+      <div class="vr-badge" id="vr-badge">—</div>
+    </div>
+
+    <div class="vr-grid">
+      <div class="vr-item">
+        <i class="fas fa-gauge-high"></i>
+        <div>
+          <div class="vr-val" id="vr-confidence">—</div>
+          <div class="vr-lbl">Confidence Score</div>
+        </div>
+      </div>
+      <div class="vr-item">
+        <i class="fas fa-shield-virus"></i>
+        <div>
+          <div class="vr-val" id="vr-risk">—</div>
+          <div class="vr-lbl">Risk Level</div>
+        </div>
+      </div>
+      <div class="vr-item">
+        <i class="fas fa-cube"></i>
+        <div>
+          <div class="vr-val" id="vr-block">—</div>
+          <div class="vr-lbl">Blockchain Block</div>
+        </div>
+      </div>
+      <div class="vr-item">
+        <i class="fas fa-clock"></i>
+        <div>
+          <div class="vr-val" id="vr-time">—</div>
+          <div class="vr-lbl">Verified At</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hash display -->
+    <div class="hash-block">
+      <div class="hash-label"><i class="fas fa-key"></i> SHA-256 Identity Hash</div>
+      <div class="hash-value mono" id="vr-hash">—</div>
+    </div>
+
+    <button class="btn btn-outline btn-full" id="btn-verify-again" onclick="resetVerify()">
+      <i class="fas fa-rotate-left"></i> New Lookup
+    </button>
+  </div>
+
+  <!-- Not Found Card -->
+  <div class="card not-found-card" id="not-found-card" style="display:none;">
+    <i class="fas fa-circle-question not-found-icon"></i>
+    <h3>No Record Found</h3>
+    <p>The ID number <strong id="nf-id"></strong> is not registered in the system.</p>
+    <a href="{{ url_for('views.register') }}" class="btn btn-primary">
+      <i class="fas fa-user-plus"></i> Register Now
+    </a>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function fillDemo(id) {
+    document.getElementById("verify-id").value = id;
+    document.getElementById("verify-form").dispatchEvent(new Event("submit"));
+  }
+  function resetVerify() {
+    document.getElementById("verify-result-card").style.display = "none";
+    document.getElementById("not-found-card").style.display = "none";
+    document.getElementById("verify-id").value = "";
+  }
+
+  document.getElementById("verify-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("verify-id").value.trim();
+    const errEl = document.getElementById("err-verify-id");
+    if (!id) { errEl.textContent = "Please enter an ID number."; return; }
+    errEl.textContent = "";
+
+    const btn = document.getElementById("verify-submit-btn");
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Searching…';
+    btn.disabled = true;
+
+    document.getElementById("verify-result-card").style.display = "none";
+    document.getElementById("not-found-card").style.display = "none";
+
+    try {
+      const res = await fetch(`/api/verify/${encodeURIComponent(id)}`);
+      if (res.status === 404) {
+        document.getElementById("nf-id").textContent = id;
+        document.getElementById("not-found-card").style.display = "block";
+      } else {
+        const data = await res.json();
+        populateResult(data);
+        document.getElementById("verify-result-card").style.display = "block";
+      }
+    } catch {
+      showToast("Lookup failed. Please try again.", "error");
+    } finally {
+      btn.innerHTML = '<i class="fas fa-search"></i> <span>Lookup</span>';
+      btn.disabled = false;
+    }
+  });
+
+  const STATUS_ICONS = {
+    Verified: "fa-circle-check",
+    Pending:  "fa-clock",
+    Flagged:  "fa-triangle-exclamation",
+    Rejected: "fa-circle-xmark",
+  };
+  const STATUS_COLORS = {
+    Verified: "status-verified",
+    Pending:  "status-pending",
+    Flagged:  "status-flagged",
+    Rejected: "status-rejected",
+  };
+
+  function populateResult(d) {
+    document.getElementById("vr-name").textContent       = d.user_name;
+    document.getElementById("vr-id-num").textContent     = `ID: ${d.id_number}`;
+    document.getElementById("vr-confidence").textContent = `${d.confidence_score}%`;
+    document.getElementById("vr-risk").textContent       = d.risk_level;
+    document.getElementById("vr-block").textContent      = `#${d.blockchain_index ?? "N/A"}`;
+    document.getElementById("vr-hash").textContent       = d.identity_hash;
+    document.getElementById("vr-time").textContent       = new Date(d.timestamp).toLocaleString();
+
+    const badge = document.getElementById("vr-badge");
+    badge.textContent = d.status;
+    badge.className = `vr-badge ${STATUS_COLORS[d.status] || ""}`;
+
+    const icon = document.getElementById("vr-status-icon");
+    icon.className = `vr-status-icon ${STATUS_COLORS[d.status] || ""}`;
+    icon.innerHTML = `<i class="fas ${STATUS_ICONS[d.status] || 'fa-fingerprint'}"></i>`;
+
+    const header = document.getElementById("vr-header");
+    header.className = `vr-header vr-header-${(d.status || "").toLowerCase()}`;
+  }
+</script>
+{% endblock %}

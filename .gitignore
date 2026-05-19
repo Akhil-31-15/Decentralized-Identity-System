@@ -1,0 +1,40 @@
+# ── Python ────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual Environment ───────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+
+# ── Flask / SQLite ────────────────────────────────────
+instance/
+*.db
+*.sqlite3
+
+# ── Uploaded Files (user data – never commit) ─────────
+static/uploads/*
+!static/uploads/.gitkeep
+
+# ── Environment Variables ─────────────────────────────
+.env
+.env.*
+
+# ── IDE & OS ──────────────────────────────────────────
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+# ── Pytest / Coverage ─────────────────────────────────
+.pytest_cache/
+htmlcov/
+.coverage
